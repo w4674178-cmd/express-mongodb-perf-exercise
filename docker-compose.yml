@@ -1,0 +1,21 @@
+# Optional: real MongoDB instead of the in-memory instance (offline path,
+# needs the mongo:7 image already pulled).
+#   docker compose up -d
+#   MONGODB_URI=mongodb://127.0.0.1:27017/tickets npm --prefix solution start
+# Syntax/config checked locally; not run end-to-end here (no Docker on the
+# authoring machine) — see VERIFICATION.md.
+services:
+  mongo:
+    image: mongo:7
+    container_name: tickets-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - tickets-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  tickets-mongo-data:
