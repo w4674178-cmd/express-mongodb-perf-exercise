@@ -84,3 +84,21 @@ node verifier/verify.js solution   # 期望 RESULT: PASS
 
 验证器自己启动被测后端（内存 MongoDB + 确定性种子数据），查功能正确性、
 响应形状回归、以及四项性能中位延迟。阈值与两版实测都有数倍余量。
+
+## 实测结果（2026-12-28，Node v24.22.1 / Linux x86_64）
+
+`node verifier/verify.js <initial|solution>` 两遍实测中位延迟，
+原始输出见 [VERIFICATION.md](VERIFICATION.md)（下表为两遍数值）：
+
+| 检查 | 阈值 | initial 实测 | solution 实测 |
+|---|---|---|---|
+| status 过滤 `pageSize=100` | < 80ms | 223ms / 232ms | 7ms / 8ms |
+| 关键词搜索 `pageSize=100` | < 80ms | 225ms / 229ms | 9ms / 8ms |
+| assignee 过滤 `pageSize=100` | < 80ms | 185ms / 185ms | 7ms / 6ms |
+| `GET /stats/summary` | < 200ms | 12935ms / 11846ms | 1ms / 1ms |
+
+initial：15 项功能/回归全过，性能 4 项 FAIL（退出码 1）。
+solution：19 项全 PASS（退出码 0），两遍一致。`MONGODB_URI` 直连
+已有 MongoDB 的离线路径也已实测（健康检查通过、工单总数 120000）；
+`docker-compose.yml` 只做了 YAML 语法校验，本机无 Docker，未做
+端到端实测。
